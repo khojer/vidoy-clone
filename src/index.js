@@ -277,7 +277,7 @@ function renderPlayerHtml(videoUrl, posterUrl) {
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <title>Video Player</title>
+  <title>Watch</title>
   
   <!-- Security -->
   <script>
