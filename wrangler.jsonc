@@ -1,0 +1,11 @@
+{
+  "name": "vidoy-clone",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [
+    {
+      "binding": "VIDEO_KV",
+      "id": "PASTE_ID_KV_ANDA_DISINI"
+    }
+  ]
+}
