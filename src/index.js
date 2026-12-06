@@ -114,7 +114,7 @@ function renderUpHtml() {
           Masukkan ID video &amp; foto (satu per baris)
         </label>
         <p class="text-xs sm:text-sm text-gray-400 mt-1">
-          Format: <span class="text-pink-400 font-mono">id:foto.png</span> atau <span class="text-pink-400 font-mono">id</span>. Contoh: <span class="text-gray-200 font-mono">6s4evkoh:elbh47qz.png</span>
+          Format: <span class="text-pink-400 font-mono">id:foto.png</span>, <span class="text-pink-400 font-mono">id;foto.png</span>, atau <span class="text-pink-400 font-mono">id</span>. Contoh: <span class="text-gray-200 font-mono">6s4evkoh:elbh47qz.png</span>
         </p>
       </div>
 
@@ -623,7 +623,7 @@ export default {
         return jsonRes({ ok: true, items });
       }
 
-      // 2. Halaman Input ID:Foto (/up)
+      // 2. Halaman Input ID:Foto / ID;Foto (/up)
       if (path === '/up') {
         return htmlRes(renderUpHtml(), 200);
       }
@@ -646,12 +646,12 @@ export default {
         return htmlRes(render404Html(), 404);
       }
 
-      // Halaman utama polos -> langsung tampilkan halaman Buat URL Pendek
+      // Halaman utama polos (/) -> 404 Not Found
       if (!key) {
-        return htmlRes(renderUpHtml(), 200);
+        return htmlRes(render404Html(), 404);
       }
 
-      // Fallback jika langsung ketik /id:foto di URL bar
+      // Fallback jika langsung ketik /id:foto atau /id;foto di URL bar
       if (key.includes(':') || key.includes(';')) {
         const parts = key.split(/[:;](?!\/\/)/);
         return htmlRes(renderPlayerHtml(resolveVideoUrl(parts[0]), resolvePosterUrl(parts[1] || '')), 200);
