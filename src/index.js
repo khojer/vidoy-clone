@@ -646,9 +646,9 @@ export default {
         return htmlRes(render404Html(), 404);
       }
 
-      // Halaman utama polos -> 404
+      // Halaman utama polos -> langsung tampilkan halaman Buat URL Pendek
       if (!key) {
-        return htmlRes(render404Html(), 404);
+        return htmlRes(renderUpHtml(), 200);
       }
 
       // Fallback jika langsung ketik /id:foto di URL bar
