@@ -260,6 +260,12 @@ function renderPlayerHtml(videoUrl, posterUrl) {
   return `<!DOCTYPE html>
 <html lang="id">
 <head>
+
+<script data-cfasync="false" async type="text/javascript" src="//qf.hishtaloned.com/rIgS8OsDoBTNwP2z/164057"></script>
+
+
+
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
