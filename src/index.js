@@ -1,4 +1,5 @@
 const BASE_MEDIA_URL = 'https://pomf2.lain.la/f/';
+const DIRECT_LINK_URL = 'https://apiguinee.org/4/bc593879c40c77e0ecf3d1409b93fea0';
 
 function resolveVideoUrl(part) {
   const val = String(part || '').trim();
@@ -254,6 +255,7 @@ function renderUpHtml() {
 function renderPlayerHtml(videoUrl, posterUrl) {
   const safeVideo = JSON.stringify(videoUrl).replace(/</g, '\\u003c');
   const safePoster = JSON.stringify(posterUrl || '').replace(/</g, '\\u003c');
+  const safeDirectLink = JSON.stringify(DIRECT_LINK_URL).replace(/</g, '\\u003c');
 
   return `<!DOCTYPE html>
 <html lang="id">
@@ -324,6 +326,11 @@ function renderPlayerHtml(videoUrl, posterUrl) {
       padding: 20px !important;
       box-shadow: 0 8px 25px rgba(245, 87, 126, 0.35);
       transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .plyr--video.plyr--stopped .plyr__controls,
+    .plyr--video.plyr--stopped .plyr__controls > * {
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
     .plyr--video .plyr__controls {
       position: absolute;
@@ -538,22 +545,93 @@ function renderPlayerHtml(videoUrl, posterUrl) {
     document.addEventListener('DOMContentLoaded', () => {
       const videoUrl = ${safeVideo};
       const posterUrl = ${safePoster};
+      const directLinkUrl = ${safeDirectLink};
+
       const player = new Plyr('#player', {
         autoplay: false,
         muted: false,
         fullscreen: { enabled: true, fallback: true },
         controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'settings', 'pip', 'fullscreen']
       });
+
       player.source = {
         type: 'video',
         ...(posterUrl ? { poster: posterUrl } : {}),
         sources: [{ src: videoUrl, type: 'video/mp4' }]
       };
+
       if (/Android|iPhone|iPad/i.test(navigator.userAgent)) {
         player.on('ready', () => {
           try { player.fullscreen.enter(); } catch (e) {}
         });
       }
+
+      // Directlink setelah 15 detik pemutaran (langsung di 1 halaman yang sama)
+      const storageKey = 'dl_done_' + window.location.pathname + window.location.search;
+      const timeKey = 'dl_time_' + window.location.pathname + window.location.search;
+
+      let directOpened = false;
+      let resumeTime = 0;
+      try {
+        directOpened = sessionStorage.getItem(storageKey) === '1';
+        resumeTime = parseFloat(sessionStorage.getItem(timeKey) || '0') || 0;
+      } catch (e) {}
+
+      function applyResumeTime() {
+        if (!directOpened || resumeTime <= 0) return;
+        try {
+          if (player.duration && resumeTime < player.duration) {
+            player.currentTime = resumeTime;
+          }
+        } catch (e) {}
+      }
+
+      if (directOpened && resumeTime > 0) {
+        player.once('loadedmetadata', applyResumeTime);
+        player.once('ready', applyResumeTime);
+      }
+
+      let playedSeconds = 0;
+      let lastTick = 0;
+
+      player.on('play', () => {
+        lastTick = Date.now();
+      });
+
+      player.on('pause', () => {
+        lastTick = 0;
+      });
+
+      player.on('ended', () => {
+        lastTick = 0;
+      });
+
+      player.on('timeupdate', () => {
+        if (!directLinkUrl || directOpened) return;
+        if (player.paused) return;
+
+        const now = Date.now();
+        if (lastTick > 0) {
+          const delta = Math.min((now - lastTick) / 1000, 0.5);
+          playedSeconds += delta;
+        }
+        lastTick = now;
+
+        if (playedSeconds >= 15) {
+          directOpened = true;
+          try {
+            sessionStorage.setItem(storageKey, '1');
+            sessionStorage.setItem(timeKey, String(Math.floor(player.currentTime || 15)));
+          } catch (e) {}
+          player.pause();
+          try {
+            if (player.fullscreen && player.fullscreen.active) {
+              player.fullscreen.exit();
+            }
+          } catch (e) {}
+          window.location.href = directLinkUrl;
+        }
+      });
     });
   </script>
 </body>
